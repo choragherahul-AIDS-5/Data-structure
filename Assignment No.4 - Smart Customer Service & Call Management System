@@ -1,0 +1,191 @@
+#include <iostream>
+#include <queue>
+#include <stack>
+#include <string>
+using namespace std;
+
+struct Customer {
+    int id;
+    string name;
+    string issue;
+};
+
+// Priority Queue comparison
+struct Compare {
+    bool operator()(Customer a, Customer b) {
+        return a.id > b.id;
+    }
+};
+
+queue<Customer> normalCalls;
+priority_queue<Customer, vector<Customer>, Compare> urgentCalls;
+stack<Customer> resolvedHistory;
+
+// Add normal customer call
+void addNormalCall() {
+    Customer c;
+
+    cout << "Enter Customer ID: ";
+    cin >> c.id;
+
+    cout << "Enter Customer Name: ";
+    cin >> ws;
+    getline(cin, c.name);
+
+    cout << "Enter Issue: ";
+    getline(cin, c.issue);
+
+    normalCalls.push(c);
+    cout << "Normal call added successfully!\n";
+}
+
+// Add urgent customer request
+void addUrgentCall() {
+    Customer c;
+
+    cout << "Enter Customer ID: ";
+    cin >> c.id;
+
+    cout << "Enter Customer Name: ";
+    cin >> ws;
+    getline(cin, c.name);
+
+    cout << "Enter Issue: ";
+    getline(cin, c.issue);
+
+    urgentCalls.push(c);
+    cout << "Urgent request added successfully!\n";
+}
+
+// Process calls
+void processCall() {
+    Customer c;
+
+    if (!urgentCalls.empty()) {
+        c = urgentCalls.top();
+        urgentCalls.pop();
+        cout << "\nProcessing URGENT request...\n";
+    }
+    else if (!normalCalls.empty()) {
+        c = normalCalls.front();
+        normalCalls.pop();
+        cout << "\nProcessing normal call...\n";
+    }
+    else {
+        cout << "No calls waiting!\n";
+        return;
+    }
+
+    cout << "Customer ID: " << c.id << endl;
+    cout << "Name: " << c.name << endl;
+    cout << "Issue: " << c.issue << endl;
+
+    resolvedHistory.push(c);
+    cout << "Request resolved and added to history.\n";
+}
+
+// Display resolved history
+void showHistory() {
+    if (resolvedHistory.empty()) {
+        cout << "No resolved requests found!\n";
+        return;
+    }
+
+    stack<Customer> temp = resolvedHistory;
+
+    cout << "\n--- Resolved Request History ---\n";
+
+    while (!temp.empty()) {
+        Customer c = temp.top();
+
+        cout << "ID: " << c.id
+             << " | Name: " << c.name
+             << " | Issue: " << c.issue << endl;
+
+        temp.pop();
+    }
+}
+
+// Recursive IVR menu
+void IVR() {
+    int choice;
+
+    cout << "\n===== CUSTOMER IVR MENU =====\n";
+    cout << "1. Billing Support\n";
+    cout << "2. Technical Support\n";
+    cout << "3. Account Support\n";
+    cout << "4. Return to Main Menu\n";
+    cout << "Enter your choice: ";
+    cin >> choice;
+
+    switch (choice) {
+        case 1:
+            cout << "Connecting to Billing Support...\n";
+            break;
+
+        case 2:
+            cout << "Connecting to Technical Support...\n";
+            break;
+
+        case 3:
+            cout << "Connecting to Account Support...\n";
+            break;
+
+        case 4:
+            return;
+
+        default:
+            cout << "Invalid choice! Try again.\n";
+            IVR();
+    }
+}
+
+// Main function
+int main() {
+    int choice;
+
+    do {
+        cout << "\n===== CUSTOMER SERVICE SYSTEM =====\n";
+        cout << "1. Add Normal Call\n";
+        cout << "2. Add Urgent Request\n";
+        cout << "3. Process Customer Call\n";
+        cout << "4. View Resolved History\n";
+        cout << "5. Interactive Voice Response (IVR)\n";
+        cout << "6. Exit\n";
+
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                addNormalCall();
+                break;
+
+            case 2:
+                addUrgentCall();
+                break;
+
+            case 3:
+                processCall();
+                break;
+
+            case 4:
+                showHistory();
+                break;
+
+            case 5:
+                IVR();
+                break;
+
+            case 6:
+                cout << "Exiting Customer Service System...\n";
+                break;
+
+            default:
+                cout << "Invalid choice! Try again.\n";
+        }
+
+    } while (choice != 6);
+
+    return 0;
+}
