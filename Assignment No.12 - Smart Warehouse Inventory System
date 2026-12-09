@@ -1,0 +1,210 @@
+#include <iostream>
+#include <queue>
+#include <vector>
+using namespace std;
+
+struct Node {
+    int id;
+    string name;
+    int quantity;
+    Node *left, *right;
+
+    Node(int i, string n, int q) {
+        id = i;
+        name = n;
+        quantity = q;
+        left = right = NULL;
+    }
+};
+
+class Inventory {
+    Node* root;
+
+    Node* insert(Node* root, int id, string name, int q) {
+        if (root == NULL)
+            return new Node(id, name, q);
+
+        if (id < root->id)
+            root->left = insert(root->left, id, name, q);
+        else if (id > root->id)
+            root->right = insert(root->right, id, name, q);
+        else
+            cout << "Product ID already exists!\n";
+
+        return root;
+    }
+
+    void preorder(Node* root) {
+        if (root == NULL) return;
+
+        cout << root->id << " " << root->name
+             << " " << root->quantity << endl;
+
+        preorder(root->left);
+        preorder(root->right);
+    }
+
+    void inorder(Node* root) {
+        if (root == NULL) return;
+
+        inorder(root->left);
+
+        cout << root->id << " " << root->name
+             << " " << root->quantity << endl;
+
+        inorder(root->right);
+    }
+
+    void postorder(Node* root) {
+        if (root == NULL) return;
+
+        postorder(root->left);
+        postorder(root->right);
+
+        cout << root->id << " " << root->name
+             << " " << root->quantity << endl;
+    }
+
+public:
+    Inventory() {
+        root = NULL;
+    }
+
+    void addProduct(int id, string name, int q) {
+        root = insert(root, id, name, q);
+    }
+
+    void displayPreorder() {
+        cout << "\nPreorder Traversal:\n";
+        preorder(root);
+    }
+
+    void displayInorder() {
+        cout << "\nInorder Traversal:\n";
+        inorder(root);
+    }
+
+    void displayPostorder() {
+        cout << "\nPostorder Traversal:\n";
+        postorder(root);
+    }
+
+    void displayLevelorder() {
+        cout << "\nLevel Order Traversal:\n";
+
+        if (root == NULL) return;
+
+        queue<Node*> q;
+        q.push(root);
+
+        while (!q.empty()) {
+            Node* temp = q.front();
+            q.pop();
+
+            cout << temp->id << " " << temp->name
+                 << " " << temp->quantity << endl;
+
+            if (temp->left)
+                q.push(temp->left);
+
+            if (temp->right)
+                q.push(temp->right);
+        }
+    }
+};
+
+// Binary Min Heap for urgent restocking
+class Restocking {
+    vector<pair<int, int>> heap;
+
+public:
+    void addRequest(int id, int priority) {
+        heap.push_back({priority, id});
+
+        int i = heap.size() - 1;
+
+        while (i > 0 &&
+               heap[i].first < heap[(i - 1) / 2].first) {
+            swap(heap[i], heap[(i - 1) / 2]);
+            i = (i - 1) / 2;
+        }
+    }
+
+    void processRequest() {
+        if (heap.empty()) {
+            cout << "No Restocking Requests!\n";
+            return;
+        }
+
+        cout << "Urgent Product ID: "
+             << heap[0].second << endl;
+
+        heap[0] = heap.back();
+        heap.pop_back();
+
+        int i = 0;
+
+        while (true) {
+            int smallest = i;
+            int l = 2 * i + 1;
+            int r = 2 * i + 2;
+
+            if (l < heap.size() &&
+                heap[l].first < heap[smallest].first)
+                smallest = l;
+
+            if (r < heap.size() &&
+                heap[r].first < heap[smallest].first)
+                smallest = r;
+
+            if (smallest == i)
+                break;
+
+            swap(heap[i], heap[smallest]);
+            i = smallest;
+        }
+    }
+};
+
+int main() {
+    Inventory inv;
+    Restocking restock;
+
+    int n, id, q, priority;
+    string name;
+
+    cout << "Smart Warehouse Inventory System\n";
+
+    cout << "\nEnter number of products: ";
+    cin >> n;
+
+    for (int i = 0; i < n; i++) {
+        cout << "\nEnter Product ID, Name and Quantity: ";
+        cin >> id >> name >> q;
+
+        inv.addProduct(id, name, q);
+    }
+
+    inv.displayPreorder();
+    inv.displayInorder();
+    inv.displayPostorder();
+    inv.displayLevelorder();
+
+    cout << "\nEnter number of restocking requests: ";
+    cin >> n;
+
+    for (int i = 0; i < n; i++) {
+        cout << "Enter Product ID and Priority: ";
+        cin >> id >> priority;
+
+        restock.addRequest(id, priority);
+    }
+
+    cout << "\nProcessing Urgent Restocking Requests:\n";
+
+    for (int i = 0; i < n; i++) {
+        restock.processRequest();
+    }
+
+    return 0;
+}
