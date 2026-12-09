@@ -1,0 +1,171 @@
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <climits>
+using namespace std;
+
+class CourierSystem {
+    int n;
+    vector<vector<pair<int, int>>> adj;
+
+public:
+    CourierSystem(int n) {
+        this->n = n;
+        adj.resize(n);
+    }
+
+    void addRoute(int u, int v, int w) {
+        adj[u].push_back({v, w});
+        adj[v].push_back({u, w});
+    }
+
+    // BFS - Find reachable locations
+    void BFS(int start) {
+        vector<bool> visited(n, false);
+        queue<int> q;
+
+        visited[start] = true;
+        q.push(start);
+
+        cout << "\nReachable Locations: ";
+
+        while (!q.empty()) {
+            int u = q.front();
+            q.pop();
+
+            cout << u << " ";
+
+            for (auto edge : adj[u]) {
+                int v = edge.first;
+
+                if (!visited[v]) {
+                    visited[v] = true;
+                    q.push(v);
+                }
+            }
+        }
+        cout << endl;
+    }
+
+    // Dijkstra - Shortest delivery route
+    void dijkstra(int src) {
+        vector<int> dist(n, INT_MAX);
+
+        priority_queue<pair<int, int>,
+            vector<pair<int, int>>,
+            greater<pair<int, int>>> pq;
+
+        dist[src] = 0;
+        pq.push({0, src});
+
+        while (!pq.empty()) {
+            int u = pq.top().second;
+            pq.pop();
+
+            for (auto edge : adj[u]) {
+                int v = edge.first;
+                int w = edge.second;
+
+                if (dist[u] != INT_MAX &&
+                    dist[u] + w < dist[v]) {
+
+                    dist[v] = dist[u] + w;
+                    pq.push({dist[v], v});
+                }
+            }
+        }
+
+        cout << "\nShortest Distances from Location "
+             << src << ":\n";
+
+        for (int i = 0; i < n; i++) {
+            cout << "Location " << i << " : ";
+
+            if (dist[i] == INT_MAX)
+                cout << "Not Reachable";
+            else
+                cout << dist[i];
+
+            cout << endl;
+        }
+    }
+
+    // Prim - Minimum Spanning Tree
+    void prim() {
+        vector<bool> visited(n, false);
+        vector<int> key(n, INT_MAX);
+
+        key[0] = 0;
+        int totalCost = 0;
+        int count = 0;
+
+        for (int i = 0; i < n; i++) {
+            int u = -1;
+
+            for (int j = 0; j < n; j++) {
+                if (!visited[j] &&
+                    (u == -1 || key[j] < key[u])) {
+                    u = j;
+                }
+            }
+
+            if (u == -1 || key[u] == INT_MAX)
+                break;
+
+            visited[u] = true;
+            totalCost += key[u];
+            count++;
+
+            for (auto edge : adj[u]) {
+                int v = edge.first;
+                int w = edge.second;
+
+                if (!visited[v] && w < key[v]) {
+                    key[v] = w;
+                }
+            }
+        }
+
+        cout << "\nMinimum Network Cost: ";
+
+        if (count != n)
+            cout << "Network is Disconnected";
+        else
+            cout << totalCost;
+
+        cout << endl;
+    }
+};
+
+int main() {
+    int n, e;
+
+    cout << "Courier Delivery Route Optimization System\n";
+
+    cout << "Enter number of locations: ";
+    cin >> n;
+
+    CourierSystem cs(n);
+
+    cout << "Enter number of routes: ";
+    cin >> e;
+
+    cout << "Enter routes (Source Destination Cost):\n";
+
+    for (int i = 0; i < e; i++) {
+        int u, v, w;
+        cin >> u >> v >> w;
+        cs.addRoute(u, v, w);
+    }
+
+    int source;
+
+    cout << "Enter starting location: ";
+    cin >> source;
+
+    cs.BFS(source);
+    cs.dijkstra(source);
+    cs.prim();
+
+    return 0;
+}
